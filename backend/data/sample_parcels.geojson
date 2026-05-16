@@ -1,0 +1,32 @@
+{
+  "type": "FeatureCollection",
+  "name": "sample_parcels",
+  "crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:EPSG::4326" } },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "survey_no": "SY-1234/A", "district": "Bengaluru Urban", "taluk": "Bangalore South", "village": "Koramangala", "area_acres": 2.5, "owner": "Demo Parcel", "risk_expected": "LOW" },
+      "geometry": { "type": "Polygon", "coordinates": [[[77.625, 12.935], [77.630, 12.935], [77.630, 12.940], [77.625, 12.940], [77.625, 12.935]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "survey_no": "SY-5678/B", "district": "Bengaluru Urban", "taluk": "Bangalore South", "village": "HSR Layout", "area_acres": 1.8, "owner": "Demo Parcel", "risk_expected": "MEDIUM" },
+      "geometry": { "type": "Polygon", "coordinates": [[[77.638, 12.910], [77.645, 12.910], [77.645, 12.918], [77.638, 12.918], [77.638, 12.910]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "survey_no": "SY-9012/C", "district": "Bengaluru Urban", "taluk": "Bangalore South", "village": "Bellandur", "area_acres": 3.0, "owner": "Demo Parcel", "risk_expected": "HIGH" },
+      "geometry": { "type": "Polygon", "coordinates": [[[77.648, 12.938], [77.658, 12.938], [77.658, 12.948], [77.648, 12.948], [77.648, 12.938]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "survey_no": "SY-3456/D", "district": "Chamarajanagar", "taluk": "Gundlupet", "village": "Bandipur Edge", "area_acres": 5.0, "owner": "Demo Parcel", "risk_expected": "HIGH" },
+      "geometry": { "type": "Polygon", "coordinates": [[[76.340, 11.680], [76.360, 11.680], [76.360, 11.700], [76.340, 11.700], [76.340, 11.680]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "survey_no": "SY-7890/E", "district": "Mysuru", "taluk": "Mysuru", "village": "Bogadi", "area_acres": 1.5, "owner": "Demo Parcel", "risk_expected": "LOW" },
+      "geometry": { "type": "Polygon", "coordinates": [[[76.600, 12.280], [76.608, 12.280], [76.608, 12.287], [76.600, 12.287], [76.600, 12.280]]] }
+    }
+  ]
+}

@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KGIS Land Safety Validation System | Karnataka GIS Spatial Analysis</title>
+    <meta name="description" content="Land safety validation system using KGIS layers, Sentinel-2 and Landsat satellite data for Karnataka. Multi-layer spatial analysis with risk classification.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- jsPDF & html2canvas for PDF export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <!-- App CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-mesh"></div>
+    <div class="bg-grid"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-brand">
+            <div class="nav-logo">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <circle cx="16" cy="16" r="14" stroke="url(#navGrad)" stroke-width="2.5" fill="none"/>
+                    <path d="M10 20 L16 8 L22 20 L16 16 Z" fill="url(#navGrad)"/>
+                    <defs><linearGradient id="navGrad" x1="0" y1="0" x2="32" y2="32"><stop offset="0%" stop-color="#00d4ff"/><stop offset="100%" stop-color="#7c3aed"/></linearGradient></defs>
+                </svg>
+            </div>
+            <div>
+                <h1 class="nav-title">KGIS Land Safety</h1>
+                <p class="nav-subtitle">Karnataka Spatial Validation System</p>
+            </div>
+        </div>
+        <div class="nav-links">
+            <a href="#input-section" class="nav-link active" data-section="input">Input</a>
+            <a href="#map-section" class="nav-link" data-section="map">Map</a>
+            <a href="#report-section" class="nav-link" data-section="report">Report</a>
+            <a href="#insights-section" class="nav-link" data-section="insights">Insights</a>
+        </div>
+        <div class="nav-status">
+            <span class="status-dot"></span>
+            <span class="status-text">System Ready</span>
+        </div>
+    </nav>
+
+    <!-- Hero / Input Section -->
+    <section class="hero-section" id="input-section">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h2 class="hero-title">
+                    <span class="gradient-text">KGIS</span> Land Safety<br>Validation System
+                </h2>
+                <p class="hero-desc">
+                    Enter a survey number or geo-coordinates to perform multi-layer spatial validation 
+                    against KGIS layers including water bodies, forests, eco-sensitive zones, and restricted lands.
+                </p>
+            </div>
+
+            <!-- Input Card -->
+            <div class="input-card glass-card" id="input-card">
+                <div class="input-tabs">
+                    <button class="input-tab active" id="tab-survey" onclick="switchInputTab('survey')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M3 9h18"/></svg>
+                        Survey Number
+                    </button>
+                    <button class="input-tab" id="tab-coords" onclick="switchInputTab('coords')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                        Geo-Coordinates
+                    </button>
+                </div>
+
+                <!-- Survey Number Input -->
+                <div class="input-panel active" id="panel-survey">
+                    <div class="form-group">
+                        <label class="form-label">Survey Number</label>
+                        <input type="text" class="form-input" id="survey-input" 
+                               placeholder="e.g., SY-1234/A" autocomplete="off">
+                        <span class="form-hint">Enter Karnataka land survey number</span>
+                    </div>
+                    <div class="sample-parcels">
+                        <span class="sample-label">Try samples:</span>
+                        <button class="sample-btn" onclick="useSample('SY-1234/A')">SY-1234/A <span class="risk-badge low">Low</span></button>
+                        <button class="sample-btn" onclick="useSample('SY-5678/B')">SY-5678/B <span class="risk-badge medium">Med</span></button>
+                        <button class="sample-btn" onclick="useSample('SY-9012/C')">SY-9012/C <span class="risk-badge high">High</span></button>
+                        <button class="sample-btn" onclick="useSample('SY-3456/D')">SY-3456/D <span class="risk-badge high">High</span></button>
+                        <button class="sample-btn" onclick="useSample('SY-7890/E')">SY-7890/E <span class="risk-badge low">Low</span></button>
+                    </div>
+                </div>
+
+                <!-- Coordinates Input -->
+                <div class="input-panel" id="panel-coords">
+                    <div class="coords-grid">
+                        <div class="form-group">
+                            <label class="form-label">Latitude</label>
+                            <input type="number" class="form-input" id="lat-input" 
+                                   placeholder="12.9716" step="0.0001" min="11.5" max="18.5">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Longitude</label>
+                            <input type="number" class="form-input" id="lng-input" 
+                                   placeholder="77.5946" step="0.0001" min="74.0" max="78.6">
+                        </div>
+                    </div>
+                    <span class="form-hint">Enter coordinates within Karnataka (Lat: 11.5–18.5, Lng: 74.0–78.6)</span>
+                </div>
+
+                <button class="btn-primary" id="validate-btn" onclick="runValidation()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    <span>Run Safety Validation</span>
+                    <div class="btn-loader" id="btn-loader"></div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Data Sources -->
+        <div class="data-sources">
+            <div class="source-item">
+                <div class="source-icon">🛰️</div>
+                <div class="source-text">
+                    <strong>KGIS Portal</strong>
+                    <span>kgis.ksrsac.in</span>
+                </div>
+            </div>
+            <div class="source-item">
+                <div class="source-icon">🌍</div>
+                <div class="source-text">
+                    <strong>Sentinel-2</strong>
+                    <span>10m Resolution</span>
+                </div>
+            </div>
+            <div class="source-item">
+                <div class="source-icon">📡</div>
+                <div class="source-text">
+                    <strong>Landsat-8</strong>
+                    <span>30m Resolution</span>
+                </div>
+            </div>
+            <div class="source-item">
+                <div class="source-icon">⚙️</div>
+                <div class="source-text">
+                    <strong>ML Engine</strong>
+                    <span>Random Forest</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Validation Progress -->
+    <section class="progress-section" id="progress-section" style="display:none;">
+        <div class="progress-card glass-card">
+            <h3 class="progress-title">
+                <div class="spinner"></div>
+                Running Multi-Layer Spatial Analysis...
+            </h3>
+            <div class="progress-steps">
+                <div class="progress-step" id="step-parcel">
+                    <div class="step-icon">📍</div>
+                    <div class="step-info">
+                        <span class="step-name">Locating Parcel</span>
+                        <span class="step-status">Pending</span>
+                    </div>
+                </div>
+                <div class="progress-step" id="step-kgis">
+                    <div class="step-icon">🗺️</div>
+                    <div class="step-info">
+                        <span class="step-name">Fetching KGIS Layers</span>
+                        <span class="step-status">Pending</span>
+                    </div>
+                </div>
+                <div class="progress-step" id="step-water">
+                    <div class="step-icon">🌊</div>
+                    <div class="step-info">
+                        <span class="step-name">Checking Water Bodies</span>
+                        <span class="step-status">Pending</span>
+                    </div>
+                </div>
+                <div class="progress-step" id="step-forest">
+                    <div class="step-icon">🌲</div>
+                    <div class="step-info">
+                        <span class="step-name">Checking Forest Zones</span>
+                        <span class="step-status">Pending</span>
+                    </div>
+                </div>
+                <div class="progress-step" id="step-eco">
+                    <div class="step-icon">🦋</div>
+                    <div class="step-info">
+                        <span class="step-name">Checking Eco-Sensitive Zones</span>
+                        <span class="step-status">Pending</span>
+                    </div>
+                </div>
+                <div class="progress-step" id="step-restricted">
+                    <div class="step-icon">🏛️</div>
+                    <div class="step-info">
+                        <span class="step-name">Checking Restricted Lands</span>
+                        <span class="step-status">Pending</span>
+                    </div>
+                </div>
+                <div class="progress-step" id="step-satellite">
+                    <div class="step-icon">🛰️</div>
+                    <div class="step-info">
+                        <span class="step-name">Satellite Analysis (NDVI/NDWI)</span>
+                        <span class="step-status">Pending</span>
+                    </div>
+                </div>
+                <div class="progress-step" id="step-ai">
+                    <div class="step-icon">⚙️</div>
+                    <div class="step-info">
+                        <span class="step-name">Risk Classification</span>
+                        <span class="step-status">Pending</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Map Section -->
+    <section class="map-section" id="map-section">
+        <div class="section-header">
+            <h2 class="section-title">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+                Interactive Map — KGIS Layer Overlays
+            </h2>
+            <div class="map-controls">
+                <label class="layer-toggle">
+                    <input type="checkbox" id="toggle-water" checked onchange="toggleLayer('waterbodies')">
+                    <span class="toggle-dot water"></span> Water Bodies
+                </label>
+                <label class="layer-toggle">
+                    <input type="checkbox" id="toggle-forest" checked onchange="toggleLayer('forests')">
+                    <span class="toggle-dot forest"></span> Forests
+                </label>
+                <label class="layer-toggle">
+                    <input type="checkbox" id="toggle-eco" checked onchange="toggleLayer('ecosensitive')">
+                    <span class="toggle-dot eco"></span> Eco-Sensitive
+                </label>
+                <label class="layer-toggle">
+                    <input type="checkbox" id="toggle-restricted" checked onchange="toggleLayer('restricted')">
+                    <span class="toggle-dot restricted"></span> Restricted
+                </label>
+            </div>
+        </div>
+        <div class="map-container">
+            <div id="map"></div>
+            <div class="map-legend glass-card" id="map-legend">
+                <h4>Legend</h4>
+                <div class="legend-item"><span class="legend-color" style="background:#ff6b6b"></span> Parcel (High Risk)</div>
+                <div class="legend-item"><span class="legend-color" style="background:#ffa502"></span> Parcel (Medium Risk)</div>
+                <div class="legend-item"><span class="legend-color" style="background:#2ed573"></span> Parcel (Low Risk)</div>
+                <div class="legend-item"><span class="legend-color" style="background:#0099ff80"></span> Water Bodies</div>
+                <div class="legend-item"><span class="legend-color" style="background:#00b89480"></span> Forest Areas</div>
+                <div class="legend-item"><span class="legend-color" style="background:#e056a080"></span> Eco-Sensitive</div>
+                <div class="legend-item"><span class="legend-color" style="background:#ff634780"></span> Restricted</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Report Section -->
+    <section class="report-section" id="report-section" style="display:none;">
+        <div class="section-header">
+            <h2 class="section-title">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                Land Safety Report
+            </h2>
+            <button class="btn-export" id="export-btn" onclick="exportPDF()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Export PDF
+            </button>
+        </div>
+
+        <div class="report-content" id="report-content">
+            <!-- Risk Gauge -->
+            <div class="risk-gauge-card glass-card" id="risk-gauge-card">
+                <div class="gauge-container">
+                    <svg class="risk-gauge" viewBox="0 0 200 120">
+                        <defs>
+                            <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#2ed573"/>
+                                <stop offset="50%" stop-color="#ffa502"/>
+                                <stop offset="100%" stop-color="#ff4757"/>
+                            </linearGradient>
+                        </defs>
+                        <path class="gauge-bg" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#1a1a3e" stroke-width="12" stroke-linecap="round"/>
+                        <path class="gauge-fill" id="gauge-fill" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="url(#gaugeGrad)" stroke-width="12" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="251"/>
+                        <circle class="gauge-needle" id="gauge-needle" cx="100" cy="100" r="6" fill="#00d4ff"/>
+                    </svg>
+                    <div class="gauge-label" id="gauge-label">—</div>
+                    <div class="gauge-sublabel" id="gauge-sublabel">Awaiting Analysis</div>
+                </div>
+                <div class="gauge-meta">
+                    <div class="meta-item">
+                        <span class="meta-label">Report ID</span>
+                        <span class="meta-value" id="report-id">—</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Confidence</span>
+                        <span class="meta-value" id="confidence-value">—</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Survey No</span>
+                        <span class="meta-value" id="survey-no">—</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Location</span>
+                        <span class="meta-value" id="location-value">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Validation Layer Results -->
+            <div class="validation-grid" id="validation-grid">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Charts Row -->
+            <div class="charts-row">
+                <div class="chart-card glass-card">
+                    <h4 class="chart-title">Risk Probability Distribution</h4>
+                    <canvas id="riskChart"></canvas>
+                </div>
+                <div class="chart-card glass-card">
+                    <h4 class="chart-title">Layer Overlap Analysis</h4>
+                    <canvas id="overlapChart"></canvas>
+                </div>
+                <div class="chart-card glass-card">
+                    <h4 class="chart-title">Satellite Indices</h4>
+                    <canvas id="satelliteChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Feature Importance -->
+            <div class="importance-card glass-card" id="importance-card">
+                <h4 class="chart-title">Model Feature Importance</h4>
+                <div class="importance-bars" id="importance-bars">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Insights Section -->
+    <section class="insights-section" id="insights-section" style="display:none;">
+        <div class="section-header">
+            <h2 class="section-title">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                Explainable Insights
+            </h2>
+        </div>
+
+        <div class="insights-content" id="insights-content">
+            <!-- Summary Card -->
+            <div class="insight-summary glass-card" id="insight-summary">
+                <p>Run a validation to see detailed insights.</p>
+            </div>
+
+            <!-- Detailed Explanations -->
+            <div class="explanations-list" id="explanations-list">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Recommendations -->
+            <div class="recommendations-card glass-card" id="recommendations-card" style="display:none;">
+                <h4>📋 Recommendations</h4>
+                <ul id="recommendations-list"></ul>
+            </div>
+
+            <!-- Disclaimer -->
+            <div class="disclaimer-card" id="disclaimer-card" style="display:none;">
+                <p id="disclaimer-text"></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>KGIS Land Safety Validation System v1.0</p>
+            <p class="footer-sub">Data Sources: KGIS (kgis.ksrsac.in) • Sentinel-2 (Copernicus) • Landsat-8 (USGS)</p>
+            <p class="footer-sub">Built with Flask • GeoPandas • Leaflet.js • Scikit-learn</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/map.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/analysis.js"></script>
+    <script src="js/report.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
